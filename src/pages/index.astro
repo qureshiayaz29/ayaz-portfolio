@@ -106,14 +106,14 @@ const jsonLd = JSON.stringify({
   <p class="muted">Senior Android engineer. I also build and ship small products on my own. Bangalore, India.</p>
   <p>
     {links.map((l, i) => (
-      <>{i > 0 && ' · '}<a href={l.url} rel={l.url.startsWith('http') ? 'me noopener' : undefined}>{l.label}</a></>
+      <>{i > 0 && ' · '}<a href={l.url} target={l.url.startsWith('http') ? '_blank' : undefined} rel={l.url.startsWith('http') ? 'me noopener noreferrer' : undefined}>{l.label}</a></>
     ))}
   </p>
   <p>Not looking for a new role, but always happy to talk.</p>
 
   <h2 id="about">About</h2>
   <p>
-    I've been building Android apps since 2019. For the last four years I've worked on a retail trading app
+    I've been building apps since 2016. For the last four years I've worked on a retail trading app
     with 80 million users and over 4 million people opening it every day, where a slow screen or a crash
     costs real money.
   </p>
@@ -154,7 +154,7 @@ const jsonLd = JSON.stringify({
     <>
       <h3>
         {p.link
-          ? <a href={p.link} rel={isExternal(p.link) ? 'noopener' : undefined}>{shippedTitles[p.name] ?? p.name}</a>
+          ? <a href={p.link} target="_blank" rel="noopener noreferrer">{shippedTitles[p.name] ?? p.name}</a>
           : (shippedTitles[p.name] ?? p.name)}
       </h3>
       <p class="meta">{shippedStack[p.name] ?? p.stack}</p>
@@ -186,7 +186,7 @@ const jsonLd = JSON.stringify({
   </ul>
 
   <h2 id="writing">Writing</h2>
-  <p>I write about Android on <a href="https://qureshi-ayaz29.medium.com/" rel="me noopener">Medium</a>.</p>
+  <p>I write about Android on <a href="https://qureshi-ayaz29.medium.com/" target="_blank" rel="me noopener noreferrer">Medium</a>.</p>
 
   <h2 id="contact">Contact</h2>
   <p><a href={`mailto:${email}`}>{email}</a></p>
