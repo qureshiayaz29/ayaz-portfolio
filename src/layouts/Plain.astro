@@ -1,0 +1,90 @@
+---
+// Plain-text layout: system font, black on white, blue links. No web fonts, no scripts besides analytics.
+import { SITE_URL } from '../site.config.mjs';
+import Analytics from '@vercel/analytics/astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  noindex?: boolean;
+}
+
+const { title, description, canonical = '/', noindex = false } = Astro.props;
+const updated = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="canonical" href={SITE_URL + canonical} />
+    <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
+    <meta name="author" content="Ayaz Qureshi" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={SITE_URL + canonical} />
+    <meta property="og:image" content={SITE_URL + '/og-image.jpg'} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ayaz Qureshi, senior Android engineer" />
+    <meta property="og:site_name" content="Ayaz Qureshi" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={SITE_URL + '/og-image.jpg'} />
+    <title>{title}</title>
+    <slot name="head" />
+    <style is:global>
+      :root { color-scheme: light dark; }
+      html { -webkit-text-size-adjust: 100%; }
+      body.plain {
+        margin: 0;
+        background: #fff;
+        color: #111;
+        font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .plain main { max-width: 680px; padding: 40px 20px 56px; margin: 0 auto 0 max(20px, 8vw); }
+      @media (max-width: 760px) { .plain main { margin: 0 auto; padding-top: 28px; } }
+      .plain a { color: #0000ee; text-decoration: underline; text-underline-offset: 2px; }
+      .plain a:visited { color: #551a8b; }
+      .plain a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+      .plain h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; font-weight: 700; }
+      .plain h2 { font-size: 18px; line-height: 1.3; margin: 40px 0 10px; font-weight: 700; }
+      .plain h3 { font-size: 16px; margin: 22px 0 4px; font-weight: 700; }
+      .plain p { margin: 0 0 12px; }
+      .plain ul { margin: 0 0 12px; padding-left: 22px; list-style: disc; }
+      .plain ol { margin: 0 0 12px; padding-left: 22px; list-style: decimal; }
+      .plain li { margin: 4px 0; }
+      .plain .muted { color: #595959; }
+      .plain .meta { color: #595959; font-size: 15px; margin-bottom: 6px; }
+      .plain hr { border: 0; border-top: 1px solid #ddd; margin: 44px 0 14px; }
+      .plain .skip { position: absolute; left: -9999px; }
+      .plain .skip:focus { left: 12px; top: 12px; background: #fff; padding: 6px 10px; }
+      @media (prefers-color-scheme: dark) {
+        body.plain { background: #111; color: #e6e6e6; }
+        .plain a { color: #8ab4f8; }
+        .plain a:visited { color: #c58af9; }
+        .plain .muted, .plain .meta { color: #a6a6a6; }
+        .plain hr { border-top-color: #333; }
+        .plain .skip:focus { background: #111; }
+      }
+    </style>
+  </head>
+  <body class="plain">
+    <a class="skip" href="#content">Skip to content</a>
+    <main id="content">
+      <slot />
+      <hr />
+      <p class="muted">Last updated {updated}.</p>
+    </main>
+    <Analytics />
+  </body>
+</html>
