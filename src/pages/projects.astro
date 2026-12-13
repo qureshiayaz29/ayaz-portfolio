@@ -1,108 +1,47 @@
 ---
-import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Plain from '../layouts/Plain.astro';
 import { projects } from '../data/projects';
 
+const email = 'qureshi.ayaz29@gmail.com';
 const sections = [
-  { id: 'shipped',     title: 'Shipped',     blurb: 'Live products you can use today.',                                 status: 'live' },
-  { id: 'building',    title: 'Building',    blurb: 'What I’m actively working on.',                                    status: 'progress' },
-  { id: 'experiments', title: 'Experiments', blurb: 'Things I built to learn or for my own use.',                       status: 'experiment' },
-  { id: 'ideas',       title: 'Ideas',       blurb: 'Ideas I’m exploring. Interested in one? Hit Discuss and email me.', status: 'idea' },
+  { id: 'shipped',     title: 'Shipped',     blurb: 'Live products you can use today.',                 status: 'live' },
+  { id: 'building',    title: 'Building',    blurb: 'What I’m actively working on.',                    status: 'progress' },
+  { id: 'experiments', title: 'Experiments', blurb: 'Things I built to learn or for my own use.',       status: 'experiment' },
+  { id: 'ideas',       title: 'Ideas',       blurb: 'Not started or paused. If one is your problem too, email me.', status: 'idea' },
 ]
   .map(sec => ({ ...sec, items: projects.filter(p => p.status === sec.status) }))
   .filter(sec => sec.items.length > 0);
+
+const isExternal = (url?: string) => !!url && url.startsWith('http');
+const discuss = (name: string) => `mailto:${email}?subject=${encodeURIComponent('Idea: ' + name)}`;
 ---
 
-<Base
-  title="Projects — Ayaz Qureshi"
-  description="A running log of tools, apps, and ideas by Ayaz Qureshi."
+<Plain
+  title="Projects, Ayaz Qureshi"
+  description="Everything Ayaz Qureshi has shipped, is building, has experimented with, or is thinking about."
   canonical="/projects"
 >
-  <Nav />
+  <p><a href="/">← Ayaz Qureshi</a></p>
+  <h1>Projects</h1>
+  <p class="muted">Everything I've shipped, tried or am thinking about, in one list.</p>
+  <p>{sections.map((s, i) => <>{i > 0 && ' · '}<a href={`#${s.id}`}>{s.title.toLowerCase()}</a></>)}</p>
 
-  <main id="content" class="max-w-3xl mx-auto px-6">
-
-    <!-- ── Page header ──────────────────────────────────────────────── -->
-    <section id="proj-header" class="pt-14 pb-10">
-      <p style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#8B94A3; margin-bottom:14px;">
-        Everything I've built, am building, or am thinking about
-      </p>
-      <h1 style="font-family:'JetBrains Mono', monospace; font-size:clamp(2rem,5vw,2.8rem); font-weight:800; letter-spacing:-0.04em; line-height:1.08; color:#E4E8EE;">
-        Projects
-      </h1>
-      <p style="font-family:'IBM Plex Sans',sans-serif; font-size:16px; color:#9AA3B2; max-width:52ch; line-height:1.75; margin-top:16px;">
-        A running log of tools, apps, and ideas — across developer tooling, consumer apps,
-        AI automation, and startup bets.
-      </p>
+  {sections.map(sec => (
+    <section id={sec.id}>
+      <h2>{sec.title}</h2>
+      <p class="muted">{sec.blurb}</p>
+      {sec.items.map(p => (
+        <>
+          <h3>
+            {p.link
+              ? <a href={p.link} rel={isExternal(p.link) ? 'noopener' : undefined}>{p.name}</a>
+              : p.name}
+          </h3>
+          <p class="meta">{[p.catLabel, p.stack !== 'TBD' && p.stack, p.next && `Next: ${p.next}`].filter(Boolean).join(' · ')}</p>
+          <p>{p.desc}</p>
+          {p.status === 'idea' && <p><a href={discuss(p.name)}>Discuss this idea</a></p>}
+        </>
+      ))}
     </section>
-
-    {sections.map(sec => (
-      <section id={sec.id} class="proj-section" style="padding-bottom:48px; scroll-margin-top:72px;">
-        <div style="margin-bottom:16px;">
-          <h2 style="font-family:'JetBrains Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:#A9B1BE; margin:0;">
-            {sec.title} <span style="color:#8B94A3;">· {sec.items.length}</span>
-          </h2>
-          <p style="font-family:'IBM Plex Sans',sans-serif; font-size:14px; color:#9AA3B2; margin-top:6px;">{sec.blurb}</p>
-        </div>
-        <div class="projects-grid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px;">
-          {sec.items.map(p => (
-            <ProjectCard
-              name={p.name}
-              cat={p.cat}
-              catLabel={p.catLabel}
-              status={p.status}
-              desc={p.desc}
-              what={p.what}
-              stack={p.stack}
-              next={p.next}
-              link={p.link}
-              image={p.image}
-              imageAlt={p.imageAlt}
-              featured={false}
-            />
-          ))}
-        </div>
-      </section>
-    ))}
-    <div style="height:32px;"></div>
-
-  </main>
-
-  <script>
-    import { animate, stagger } from 'motion';
-
-    // ── Motion animations ──────────────────────────────────────────────
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-
-      // Page header: stagger children in on load
-      const headerEls = Array.from(document.querySelectorAll<HTMLElement>('#proj-header > *'));
-      headerEls.forEach(el => { el.style.opacity = '0'; });
-      animate(headerEls, { opacity: [0, 1], y: [16, 0] }, { delay: stagger(0.07), duration: 0.5, ease: 'easeOut' });
-
-      // Project cards: fade in individually as they scroll into view
-      const projEls = Array.from(document.querySelectorAll<HTMLElement>('.projects-grid > *'));
-      projEls.forEach(el => { el.style.opacity = '0'; });
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          animate(entry.target as HTMLElement, { opacity: [0, 1], y: [12, 0] }, { duration: 0.4, ease: 'easeOut' });
-          observer.unobserve(entry.target);
-        });
-      }, { threshold: 0.1 });
-      projEls.forEach(el => observer.observe(el));
-    }
-
-    // ── Expand / collapse ──────────────────────────────────────────────
-    // The toggle button handles keyboard users; a click anywhere else on the card works too.
-    document.querySelectorAll<HTMLElement>('.expandable-card').forEach(card => {
-      const btn = card.querySelector<HTMLButtonElement>('.expand-toggle');
-      card.addEventListener('click', e => {
-        if ((e.target as Element).closest('a')) return;
-        const expanded = card.classList.toggle('expanded');
-        btn?.setAttribute('aria-expanded', String(expanded));
-        if (btn) btn.setAttribute('aria-label', btn.getAttribute('aria-label')!.replace(/^(Show|Hide)/, expanded ? 'Hide' : 'Show'));
-      });
-    });
-  </script>
-</Base>
+  ))}
+</Plain>
